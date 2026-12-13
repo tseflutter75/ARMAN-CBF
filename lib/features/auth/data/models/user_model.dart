@@ -83,6 +83,7 @@ class UserModel {
       "designation": designationname,
       "joining_date": joiningdate,
       "mobile": mobile,
+      "agreement_type": agreementType,
       "image": image,
     };
   }

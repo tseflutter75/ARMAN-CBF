@@ -1,4 +1,5 @@
 import 'package:armanhatcheryltd/features/GC/data/models/feed%20issue/feed_lssue_list_view_model.dart';
+import 'package:armanhatcheryltd/features/GC/data/models/feed%20receive/feed_receive_filter_model.dart';
 import 'package:armanhatcheryltd/features/GC/data/models/feed%20receive/feed_receive_list_model.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/feed_receive/feed_receive_edit_screen.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/feed_receive/feed_receive_entry_screen.dart';
@@ -30,8 +31,10 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
 
   // Shed info list
   final List<FeedReceiveListModel> feedReceiveList = [];
-  final List<FeedReceiveListModel> dropdownFeedReceiveList = [];
-  FeedReceiveListModel? selectedFeedReceive;
+
+  final List<FeedReceiveFilterModel> feedReceiveFilerList = [];
+  final List<FeedReceiveFilterModel> dropdownFeedReceiveList = [];
+  FeedReceiveFilterModel? selectedFeedReceive;
 
   Future<void> _feedReceiveListApi({int page = 1, String? name}) async {
     if (feedReceiveInProgress) return;
@@ -43,7 +46,7 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
     String url = '${Urls.feedReceiveListUrl}?page=$page&agreement_type=gc';
 
     if (name != null) {
-      url += '&search=$name';
+      url += '&cluster_id=$name';
     }
 
     try {
@@ -70,8 +73,14 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
           );
         });
 
+        for (Map<String, dynamic> Json
+            in response.responseData['dropdowns']['clusters']) {
+          final dearlerModelAll = FeedReceiveFilterModel.fromJson(Json);
+          feedReceiveFilerList.add(dearlerModelAll);
+        }
+
         if (name == null && dropdownFeedReceiveList.isEmpty) {
-          dropdownFeedReceiveList.addAll(feedReceiveList);
+          dropdownFeedReceiveList.addAll(feedReceiveFilerList);
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -209,19 +218,17 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.only(left: 16, right: 16),
-                child: DropdownSearch<FeedReceiveListModel>(
+                child: DropdownSearch<FeedReceiveFilterModel>(
                   items: dropdownFeedReceiveList,
-                  itemAsString: (FeedReceiveListModel p) =>
+                  itemAsString: (FeedReceiveFilterModel p) =>
                       p.clusterName.toString(),
                   selectedItem: selectedFeedReceive,
-                  onChanged: (FeedReceiveListModel? pur) async {
+                  onChanged: (FeedReceiveFilterModel? pur) async {
                     setState(() {
                       selectedFeedReceive = pur;
                     });
 
-                    await _feedReceiveListApi(
-                      name: pur!.clusterName.toString(),
-                    );
+                    await _feedReceiveListApi(name: pur!.id.toString());
                   },
                   popupProps: PopupProps.menu(
                     showSearchBox: true,
@@ -278,7 +285,7 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
                       ),
                     ),
                   ),
-                  validator: (FeedReceiveListModel? pur) =>
+                  validator: (FeedReceiveFilterModel? pur) =>
                       pur == null ? "Please select a dealer" : null,
                 ),
               ),

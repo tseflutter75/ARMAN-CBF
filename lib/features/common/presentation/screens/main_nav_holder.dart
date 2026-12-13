@@ -26,6 +26,9 @@ class _BottomNavControllerState extends State<BottomNavControllerScreen> {
   void initState() {
     super.initState();
 
+    print("USER MODEL: ${AuthController.userModel}");
+    print("AGREEMENT TYPE: ${AuthController.userModel?.agreementType}");
+
     String agreementType =
         AuthController.userModel?.agreementType?.toUpperCase() ?? "";
 

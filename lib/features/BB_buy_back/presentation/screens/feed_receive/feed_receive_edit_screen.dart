@@ -122,7 +122,6 @@ class _FeedReceiveEditScreenState extends State<FeedReceiveEditScreen> {
             );
 
             newSelectedItemList.add(selectedItem);
-            selectedItems = matchedItem;
 
             // Quantity Controller Auto Fill
             qtyControllers[matchedItem.id!] = TextEditingController(
