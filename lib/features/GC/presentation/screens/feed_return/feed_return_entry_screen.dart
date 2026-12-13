@@ -1,0 +1,883 @@
+import 'package:armanhatcheryltd/app/urls.dart';
+import 'package:armanhatcheryltd/core/services/network_caller.dart';
+
+import 'package:armanhatcheryltd/features/GC/data/models/feed%20return/feed_return_farms_list_model.dart';
+import 'package:armanhatcheryltd/features/GC/data/models/feed%20return/feed_return_item_list_model.dart';
+
+import 'package:armanhatcheryltd/features/auth/presentation/AuthController.dart';
+import 'package:armanhatcheryltd/features/common/presentation/widgets/custom_textfeild.dart';
+import 'package:armanhatcheryltd/features/common/presentation/widgets/screen_background.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+
+class FeedReturnEntryScreen extends StatefulWidget {
+  const FeedReturnEntryScreen({super.key});
+
+  @override
+  State<FeedReturnEntryScreen> createState() => _FeedReturnEntryScreenState();
+}
+
+class _FeedReturnEntryScreenState extends State<FeedReturnEntryScreen> {
+  final dateController = TextEditingController();
+  final remarksController = TextEditingController();
+
+  final GlobalKey<FormState> _fromKey = GlobalKey<FormState>();
+  final Map<int, TextEditingController> qtyControllers = {};
+
+  String? dealer;
+  String? district;
+  String? city;
+
+  bool feedreturnInProgresss = false;
+  bool feedreturnStoreInProgresss = false;
+  final List<FeedReturnFarmsListModel> farmsList = [];
+  FeedReturnFarmsListModel? selectedFlocks;
+
+  Future<void> _feedReturnCreateApi() async {
+    feedreturnInProgresss = true;
+    setState(() {});
+
+    farmsList.clear();
+    itemList.clear();
+    newSelectedItemList.clear();
+
+    String url = '${Urls.feedReturnCreateUrl}?agreement_type=gc';
+    ApiResponse response = await NetworkCaller.getRequest(
+      url: url,
+      token: AuthController.accessToken,
+    );
+    if (!mounted) return;
+    if (response.isSuccess && response.responseData['success'] == true) {
+      final Data = response.responseData;
+      for (Map<String, dynamic> fdata in Data['flocks']) {
+        final ModelAll = FeedReturnFarmsListModel.fromJson(fdata);
+        farmsList.add(ModelAll);
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.red,
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    feedreturnInProgresss = false;
+    setState(() {});
+  }
+
+  // item list
+  bool feedreturnItemListInProgresss = false;
+  FeedReturnItemModel? selectedItems;
+  final List<FeedReturnItemModel> itemList = [];
+  final List<FeedReturnItemModel> newSelectedItemList = [];
+  Future<void> _feedReturnItemListApi(String id) async {
+    feedreturnItemListInProgresss = true;
+    setState(() {});
+
+    itemList.clear();
+    ApiResponse response = await NetworkCaller.getRequest(
+      url: Urls.feedReturnItemByBranch(id),
+      token: AuthController.accessToken,
+    );
+    if (!mounted) return;
+    if (response.isSuccess && response.responseData['success'] == true) {
+      final Data = response.responseData;
+
+      for (Map<String, dynamic> fdata in Data['items']) {
+        final ModelAll = FeedReturnItemModel.fromJson(fdata);
+        itemList.add(ModelAll);
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.red,
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    feedreturnItemListInProgresss = false;
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _feedReturnCreateApi();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    print("count: ${farmsList.length}");
+    print(
+      "first: ${farmsList.isNotEmpty ? farmsList.first.farmerName : 'empty'}",
+    );
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Get.back(),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+        ),
+        centerTitle: true,
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Feed Return Add",
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.w500,
+                fontSize: 18,
+              ),
+            ),
+            Text(
+              "( Growing Charge )",
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: ScreenBackground(
+        child: Form(
+          key: _fromKey,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFDCE6E6)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // farm name list
+                    DropdownSearch<FeedReturnFarmsListModel>(
+                      items: farmsList,
+                      itemAsString: (FeedReturnFarmsListModel p) =>
+                          '${p.farmerName ?? ''} (${p.farmerCode ?? ''})  (${p.flockNo ?? ''})',
+                      selectedItem: selectedFlocks,
+                      onChanged: (FeedReturnFarmsListModel? farm) async {
+                        setState(() {
+                          selectedFlocks = farm;
+                          dealer = farm?.clusterName ?? "";
+                          district = farm?.regionName ?? "";
+                          city = farm?.branchName ?? "";
+                          selectedItems = null; // purono selected item reset
+                          newSelectedItemList.clear();
+                          itemList.clear();
+                        });
+                        _feedReturnItemListApi(farm!.flockId.toString());
+                      },
+                      popupProps: PopupProps.menu(
+                        showSearchBox: true,
+                        searchFieldProps: TextFieldProps(
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search),
+                            labelText: "Dealer-Farm-Batch",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+
+                        showSelectedItems: false,
+                      ),
+                      dropdownDecoratorProps: DropDownDecoratorProps(
+                        dropdownSearchDecoration: InputDecoration(
+                          labelText: "Dealer-Farm-Batch",
+                          filled: true,
+                          fillColor: Colors.white,
+
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade300,
+                              width: 1.0,
+                            ),
+                          ),
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade300,
+                              width: 1.0,
+                            ),
+                          ),
+
+                          disabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade300,
+                              width: 1.0,
+                            ),
+                          ),
+
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                      validator: (FeedReturnFarmsListModel? pur) =>
+                          pur == null ? "Please select a farm name list" : null,
+                    ),
+                    const SizedBox(height: 10),
+
+                    TextFormField(
+                      controller: dateController,
+                      // focusNode: finalFocusNode,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        isDense: true,
+
+                        hintText: "Feed Return Date",
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                        labelText: "Feed Return Date",
+                        filled: true,
+                        fillColor: Colors.white,
+
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                            color: Colors.grey.shade300,
+                            width: 1.0,
+                          ),
+                        ),
+
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                            color: Colors.grey.shade300,
+                            width: 1.0,
+                          ),
+                        ),
+
+                        disabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                            color: Colors.grey.shade300,
+                            width: 1.0,
+                          ),
+                        ),
+
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onTap: () async {
+                        DateTime? pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2100),
+                        );
+
+                        if (pickedDate != null) {
+                          String formattedDate = DateFormat(
+                            'dd-MM-yyyy',
+                          ).format(pickedDate);
+
+                          dateController.text = formattedDate;
+                        }
+                      },
+
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please select a agreement date";
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+
+                    CustomTextField(
+                      controller: remarksController,
+                      labelText: 'Remarks',
+                      keyboardType: TextInputType.text,
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+
+                    // Auto-filled (read-only) info
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(children: [SizedBox(width: 6)]),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              _infoTile('Branch', dealer ?? "Branch Name"),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              _infoTile('Zone', district ?? "Zone Name"),
+                              _infoTile('District', city ?? "District Name"),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // =======================  Feed Return Details ===================================
+              Row(
+                children: [
+                  const Text(
+                    'Feed Return Details',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(width: 8),
+
+                  CircleAvatar(
+                    radius: 11,
+                    backgroundColor: const Color(0xFFD5ECE9),
+                    child: Text(
+                      '${newSelectedItemList.length}',
+                      style: const TextStyle(fontSize: 12, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              DropdownSearch<FeedReturnItemModel>(
+                items: itemList,
+
+                itemAsString: (FeedReturnItemModel item) => item.itemName ?? '',
+
+                selectedItem: selectedItems,
+
+                onChanged: (FeedReturnItemModel? selected) {
+                  if (selected == null) return;
+
+                  // Duplicate Check
+                  final alreadyAdded = newSelectedItemList.any(
+                    (e) => e.id == selected.id,
+                  );
+
+                  if (alreadyAdded) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('This item is already added'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  setState(() {
+                    newSelectedItemList.add(selected);
+
+                    // Create separate controller for each item
+                    qtyControllers[selected.id!] = TextEditingController();
+
+                    selectedItems = null;
+                  });
+                },
+
+                popupProps: PopupProps.menu(
+                  showSearchBox: true,
+                  showSelectedItems: false,
+                  searchFieldProps: TextFieldProps(
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: "Search Item",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+
+                dropdownDecoratorProps: DropDownDecoratorProps(
+                  dropdownSearchDecoration: InputDecoration(
+                    hintText: '--Select Item--',
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Select kora item gulor box (ekta er por ekta)
+              // Selected Item Boxes
+              for (final item in newSelectedItemList)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFDCE6E6)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.itemName ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                // Text(
+                                //   'Code(${item.itemCode ?? ''})   Group(${item.groupName ?? ''}) ',
+                                //   maxLines: 2,
+                                //   style: const TextStyle(
+                                //     fontSize: 12,
+                                //     color: Colors.black87,
+                                //   ),
+                                // ),
+                              ],
+                            ),
+                          ),
+
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE3F1EF),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Text(
+                                  "Feed",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    newSelectedItemList.remove(item);
+
+                                    // Controller dispose
+                                    qtyControllers[item.id!]?.dispose();
+                                    qtyControllers.remove(item.id);
+                                  });
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE3F1EF),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete_forever,
+                                    color: Colors.red,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Quantity Input
+                      CustomTextField(
+                        controller: qtyControllers[item.id!]!,
+                        labelText: 'Enter Quantity (Bag)',
+                        keyboardType: TextInputType.number,
+                        filled: true,
+                        fillColor: Colors.white,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return "enter quantity";
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _buildBottomBar(),
+    );
+  }
+
+  ///
+  bool _validateForm() {
+    if (!_fromKey.currentState!.validate()) {
+      return false;
+    }
+
+    if (selectedFlocks == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a flock'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    if (newSelectedItemList.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please add at least one item'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+  Widget _infoTile(String label, String value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color.fromARGB(255, 78, 0, 109),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------- Bottom bar: Save + Approve ----------
+  Widget _buildBottomBar() {
+    final hasItems = itemList.isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFDCE6E6))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: hasItems ? _onSave : null,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 102, 158, 109),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text('Save'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton(
+                    onPressed: hasItems ? _onApprove : null,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 102, 158, 109),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text('Approve'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String formatDate(String? date) {
+    if (date == null || date.isEmpty) return '';
+
+    final parsedDate = DateFormat('dd-MM-yyyy').parse(date);
+    return DateFormat('yyyy-MM-dd').format(parsedDate);
+  }
+
+  Future<void> _onSave() async {
+    if (feedreturnStoreInProgresss) return;
+    if (!_validateForm()) return;
+
+    feedreturnStoreInProgresss = true;
+    setState(() {});
+
+    final Map<String, dynamic> requestBody = {
+      "agreement_type": "gc",
+      "flock_id": selectedFlocks?.flockId,
+      "branch_id": selectedFlocks?.branchId,
+      "farmer_id": selectedFlocks?.farmerId,
+      "region_id": selectedFlocks?.regionId,
+      "cluster_id": selectedFlocks?.clusterId,
+      "sale_date": formatDate(dateController.text.trim()),
+      "branch_name": selectedFlocks?.branchName,
+      "remarks": remarksController.text,
+      "status": 3,
+      "items": newSelectedItemList.map((item) {
+        return {
+          "item_id": item.id,
+          "quantity": int.tryParse(qtyControllers[item.id]?.text ?? '0') ?? 0,
+        };
+      }).toList(),
+    };
+
+    ApiResponse response = await NetworkCaller.postRequest(
+      url: Urls.feedReturnEntryUrl,
+      body: requestBody,
+      token: AuthController.accessToken,
+    );
+    if (!mounted) return;
+    if (response.isSuccess && response.responseData['success'] == true) {
+      Get.back(result: true);
+      // clearFields();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Color(0xFF00A8AA),
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.red,
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    feedreturnStoreInProgresss = false;
+    setState(() {});
+  }
+
+  Future<void> _onApprove() async {
+    if (feedreturnStoreInProgresss) return;
+    if (!_validateForm()) return;
+
+    feedreturnStoreInProgresss = true;
+    setState(() {});
+
+    final Map<String, dynamic> requestBody = {
+      "agreement_type": "gc",
+      "flock_id": selectedFlocks?.flockId,
+      "branch_id": selectedFlocks?.branchId,
+      "farmer_id": selectedFlocks?.farmerId,
+      "region_id": selectedFlocks?.regionId,
+      "cluster_id": selectedFlocks?.clusterId,
+      "sale_date": formatDate(dateController.text.trim()),
+      "branch_name": selectedFlocks?.branchName,
+      "remarks": remarksController.text,
+      "status": 1,
+      "items": newSelectedItemList.map((item) {
+        return {
+          "item_id": item.id,
+          "quantity": int.tryParse(qtyControllers[item.id]?.text ?? '0') ?? 0,
+        };
+      }).toList(),
+    };
+
+    ApiResponse response = await NetworkCaller.postRequest(
+      url: Urls.feedReturnEntryUrl,
+      body: requestBody,
+      token: AuthController.accessToken,
+    );
+    if (!mounted) return;
+    if (response.isSuccess && response.responseData['success'] == true) {
+      Get.back(result: true);
+      // clearFields();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Color(0xFF00A8AA),
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.red,
+          content: Center(
+            child: Text(
+              response.errorMessage,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    feedreturnInProgresss = false;
+    setState(() {});
+  }
+
+  /// Clear All Fields
+  // void clearFields() {
+  //   selectedFlocks = null;
+  //   selectedItems = null;
+
+  //   remarksController.clear();
+  //   dateController.clear();
+
+  //   newSelectedItemList.clear();
+
+  //   for (final controller in qtyControllers.values) {
+  //     controller.clear();
+  //     controller.dispose();
+  //   }
+
+  //   qtyControllers.clear();
+
+  //   setState(() {});
+  // }
+
+  /// Dispose Controllers
+  @override
+  void dispose() {
+    remarksController.dispose();
+    dateController.dispose();
+
+    for (final controller in qtyControllers.values) {
+      controller.dispose();
+    }
+
+    qtyControllers.clear();
+
+    super.dispose();
+  }
+}
