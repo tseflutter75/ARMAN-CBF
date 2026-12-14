@@ -207,7 +207,7 @@ class _BatchListScreenState extends State<BatchListScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: "Search Dealer...",
+                        hintText: "Search Farm...",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -218,7 +218,7 @@ class _BatchListScreenState extends State<BatchListScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      hintText: "Search Dealer...",
+                      hintText: "Search Farm...",
                       hintStyle: TextStyle(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,

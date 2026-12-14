@@ -95,7 +95,7 @@ class _DailyFlockActivitySingleViewState
                   children: [
                     _sectionTitle("Flock Information"),
                     _field(
-                      "Dealer-Shed-Batch",
+                      "Farm-House-Batch",
                       "${item?.flockName},  (${item?.farmerCode})  (${item?.flockNo})",
                     ),
                     SizedBox(height: 10),

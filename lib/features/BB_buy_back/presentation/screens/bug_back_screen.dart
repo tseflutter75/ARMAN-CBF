@@ -70,7 +70,7 @@ class _BBViewScreenState extends State<BBViewScreen> {
                 ),
                 buildMenuButton(
                   text: "Master Batch",
-                  icon: Icons.outbox_rounded,
+                  icon: Icons.inventory_2_rounded,
                   colors: const [
                     Color.fromARGB(255, 196, 61, 189),
                     Color.fromARGB(255, 236, 5, 236),
@@ -98,7 +98,7 @@ class _BBViewScreenState extends State<BBViewScreen> {
                 ),
                 buildMenuButton(
                   text: "Feed Receive",
-                  icon: Icons.inventory_2_rounded,
+                  icon: Icons.move_to_inbox_rounded,
 
                   colors: const [Color(0xFFEC4899), Color(0xFFBE185D)],
 
@@ -145,7 +145,7 @@ class _BBViewScreenState extends State<BBViewScreen> {
 
                 buildMenuButton(
                   text: "Sales Collection",
-                  icon: Icons.bar_chart,
+                  icon: Icons.payments_rounded,
                   colors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                   onTap: () {
                     Get.to(() => SalesCollectionListScreen());

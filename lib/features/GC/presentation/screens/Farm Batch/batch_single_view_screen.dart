@@ -137,7 +137,7 @@ class _BatchSingleViewScreenState extends State<BatchSingleViewScreen> {
 
                     // Farmer Information
                     _infoField(
-                      "Dealer Name",
+                      "Farm Name",
                       "${batch!.farmerName} (${batch!.masterBatchNo})",
                     ),
 

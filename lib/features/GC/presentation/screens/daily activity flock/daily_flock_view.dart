@@ -257,7 +257,7 @@ class _DailyFlockViewScreenState extends State<DailyFlockViewScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: "Search Dealer-Farm-Batch..",
+                        hintText: "Search Farm-House-Batch..",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -268,7 +268,7 @@ class _DailyFlockViewScreenState extends State<DailyFlockViewScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      hintText: "Search Dealer-Farm-Batch...",
+                      hintText: "Search Farm-House-Batch..",
                       hintStyle: TextStyle(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,

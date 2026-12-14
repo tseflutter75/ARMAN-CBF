@@ -117,7 +117,7 @@ class _SalesFlockSingleViewState extends State<SalesFlockSingleView> {
 
                             _buildReadOnlyField(
                               'Sales Date',
-                              item!.salesDate ?? '-',
+                              item!.salesDate,
                               fullWidth,
                             ),
 
@@ -129,7 +129,7 @@ class _SalesFlockSingleViewState extends State<SalesFlockSingleView> {
 
                             _buildReadOnlyField(
                               'Customer Name',
-                              item!.customerName ?? '-',
+                              item!.customerName,
                               fullWidth,
                             ),
 

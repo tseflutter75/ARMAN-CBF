@@ -204,7 +204,7 @@ class _FeedIssueListScreenState extends State<FeedIssueListScreen> {
                 child: DropdownSearch<FeedIssueFilterModel>(
                   items: dropdownFeedIssueList,
                   itemAsString: (FeedIssueFilterModel p) =>
-                      p.farmerName.toString(),
+                      "${p.farmerName.toString()} (${p.farmerCode})",
                   selectedItem: selectedFeedIssue,
                   onChanged: (FeedIssueFilterModel? pur) async {
                     setState(() {

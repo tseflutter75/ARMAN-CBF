@@ -344,7 +344,7 @@ class _ShedAddScreenState extends State<ShedAddScreen> {
     setState(() {});
 
     final Map<String, dynamic> requestBody = {
-      'agreement_type': "BB_bug_back",
+      'agreement_type': "bb",
       'company_id': AuthController.userModel!.companyid,
       'shed_code': shedCodeController.text.trim(),
       // 'shed_capacity': shedCapacityController.text.trim(),

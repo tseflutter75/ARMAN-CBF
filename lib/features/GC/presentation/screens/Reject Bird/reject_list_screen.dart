@@ -217,7 +217,7 @@ class _RejectBirdListScreenState extends State<RejectBirdListScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: "Search Dealer...",
+                        hintText: "Search Farm...",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -228,7 +228,7 @@ class _RejectBirdListScreenState extends State<RejectBirdListScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      hintText: "Search Dealer...",
+                      hintText: "Search Farm...",
                       hintStyle: TextStyle(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,

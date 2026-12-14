@@ -112,13 +112,14 @@ class _BottomNavControllerState extends State<BottomNavControllerScreen> {
         child: NavigationBarTheme(
           data: NavigationBarThemeData(
             backgroundColor: Colors.white,
-            indicatorColor: Colors.white.withOpacity(0.2),
+
+            indicatorColor: Colors.blue.withOpacity(0.2),
             labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
               states,
             ) {
               if (states.contains(WidgetState.selected)) {
                 return const TextStyle(
-                  color: Colors.blue,
+                  color: Colors.blueAccent,
                   fontWeight: FontWeight.w600,
                 );
               }

@@ -27,7 +27,6 @@ class BatchInfoCreateModel {
   factory BatchInfoCreateModel.fromJson(Map<String, dynamic> json) {
     final farmsMaster = json['masterBatchFarmInfo'] ?? {};
     final farmInfoMaster = farmsMaster['farm_info'] ?? {};
-    final agreementTypes = json['agreement_types'] ?? {};
     final breeds = json['breeds'] ?? {};
     final hatcheries = json['hatcheries'] ?? {};
 

@@ -1,4 +1,5 @@
 import 'package:armanhatcheryltd/features/BB_buy_back/data/models/feed%20issue/feed_lssue_list_view_model.dart';
+import 'package:armanhatcheryltd/features/BB_buy_back/presentation/screens/feed%20issue/feed_issue_filter_model.dart';
 import 'package:armanhatcheryltd/features/BB_buy_back/presentation/screens/feed_return/feed_return_edit_screen.dart';
 import 'package:armanhatcheryltd/features/BB_buy_back/presentation/screens/feed_return/feed_return_entry_screen.dart';
 import 'package:armanhatcheryltd/features/BB_buy_back/presentation/screens/feed_return/feed_return_single_view_screen.dart';
@@ -29,8 +30,9 @@ class _FeedReturnListScreenState extends State<FeedReturnListScreen> {
 
   // Shed info list
   final List<FeedIssueListModel> feedIssueList = [];
-  final List<FeedIssueListModel> dropdownFeedReturnList = [];
-  FeedIssueListModel? selectedFeedReturn;
+  final List<FeedIssueFilterModel> feedReturnFilterList = [];
+  final List<FeedIssueFilterModel> dropdownFeedReturnList = [];
+  FeedIssueFilterModel? selectedFeedReturn;
 
   Future<void> _feedReturnListApi({int page = 1, String? name}) async {
     if (feedIssueInProgress) return;
@@ -42,7 +44,7 @@ class _FeedReturnListScreenState extends State<FeedReturnListScreen> {
     String url = '${Urls.feedReturnListUrl}?page=$page&agreement_type=bb';
 
     if (name != null) {
-      url += '&search=$name';
+      url += '&flock_id=$name';
     }
 
     try {
@@ -69,8 +71,14 @@ class _FeedReturnListScreenState extends State<FeedReturnListScreen> {
           );
         });
 
+        for (Map<String, dynamic> Json
+            in response.responseData['dropdowns']['flocks']) {
+          final dearlerModelAll = FeedIssueFilterModel.fromJson(Json);
+          feedReturnFilterList.add(dearlerModelAll);
+        }
+
         if (name == null && dropdownFeedReturnList.isEmpty) {
-          dropdownFeedReturnList.addAll(feedIssueList);
+          dropdownFeedReturnList.addAll(feedReturnFilterList);
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -191,17 +199,17 @@ class _FeedReturnListScreenState extends State<FeedReturnListScreen> {
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.only(left: 16, right: 16),
-                child: DropdownSearch<FeedIssueListModel>(
+                child: DropdownSearch<FeedIssueFilterModel>(
                   items: dropdownFeedReturnList,
-                  itemAsString: (FeedIssueListModel p) =>
-                      p.farmerName.toString(),
+                  itemAsString: (FeedIssueFilterModel p) =>
+                      "${p.farmerName.toString()} (${p.farmerCode})",
                   selectedItem: selectedFeedReturn,
-                  onChanged: (FeedIssueListModel? pur) async {
+                  onChanged: (FeedIssueFilterModel? pur) async {
                     setState(() {
                       selectedFeedReturn = pur;
                     });
 
-                    await _feedReturnListApi(name: pur!.farmerName.toString());
+                    await _feedReturnListApi(name: pur!.id.toString());
                   },
                   popupProps: PopupProps.menu(
                     showSearchBox: true,
@@ -258,7 +266,7 @@ class _FeedReturnListScreenState extends State<FeedReturnListScreen> {
                       ),
                     ),
                   ),
-                  validator: (FeedIssueListModel? pur) =>
+                  validator: (FeedIssueFilterModel? pur) =>
                       pur == null ? "Please select a dealer" : null,
                 ),
               ),

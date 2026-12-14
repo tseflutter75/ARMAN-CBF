@@ -220,7 +220,7 @@ class _FeedIssueListScreenState extends State<FeedIssueListScreen> {
                 child: DropdownSearch<FeedIssueFilterModel>(
                   items: dropdownFeedIssueList,
                   itemAsString: (FeedIssueFilterModel p) =>
-                      p.farmerName.toString(),
+                      "${p.farmerName.toString()} (${p.farmerCode})",
                   selectedItem: selectedFeedIssue,
                   onChanged: (FeedIssueFilterModel? pur) async {
                     setState(() {
@@ -234,7 +234,7 @@ class _FeedIssueListScreenState extends State<FeedIssueListScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: "Search Dealer...",
+                        hintText: "Search Branch...",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -245,7 +245,7 @@ class _FeedIssueListScreenState extends State<FeedIssueListScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      hintText: "Search Dealer...",
+                      hintText: "Search Branch...",
                       hintStyle: TextStyle(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,

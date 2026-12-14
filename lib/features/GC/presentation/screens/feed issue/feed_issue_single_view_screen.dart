@@ -338,7 +338,7 @@ class _FeedIssueSingleViewScreenState extends State<FeedIssueSingleViewScreen> {
             initialValue: item.quantity ?? '0',
             readOnly: true,
             decoration: InputDecoration(
-              hintText: "Quantity (Bag)",
+              hintText: "Quantity (KG)",
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 14,

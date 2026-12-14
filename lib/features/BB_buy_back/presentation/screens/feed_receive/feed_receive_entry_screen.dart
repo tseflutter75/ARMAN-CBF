@@ -474,7 +474,7 @@ class _FeedReceiveEntryScreenState extends State<FeedReceiveEntryScreen> {
                       // Quantity Input
                       CustomTextField(
                         controller: qtyControllers[item.id!]!,
-                        labelText: 'Enter Quantity (Bag)',
+                        labelText: 'Enter Quantity (KG)',
                         keyboardType: TextInputType.number,
                         filled: true,
                         fillColor: Colors.white,

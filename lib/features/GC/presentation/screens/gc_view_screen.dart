@@ -2,7 +2,6 @@ import 'package:armanhatcheryltd/features/GC/presentation/screens/Reject%20Bird/
 import 'package:armanhatcheryltd/features/GC/presentation/screens/Farm%20Batch/batch_list_screen.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/daily%20activity%20flock/daily_flock_view.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/feed%20issue/feed_issue_list_screen.dart';
-import 'package:armanhatcheryltd/features/GC/presentation/screens/master_batch/master_batch_list_screen.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/feed_receive/feed_receive_list_screen.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/feed_return/feed_return_list_screen.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/sales%20collection/screens/sales_collection_listview_screen.dart';
@@ -10,7 +9,6 @@ import 'package:armanhatcheryltd/features/GC/presentation/screens/sales/presenta
 import 'package:armanhatcheryltd/features/GC/presentation/screens/house/shed_list_screen.dart';
 import 'package:armanhatcheryltd/features/common/presentation/screens/main_nav_holder.dart';
 import 'package:armanhatcheryltd/features/common/presentation/widgets/gc_screen_background.dart';
-import 'package:armanhatcheryltd/features/common/presentation/widgets/screen_background.dart';
 import 'package:armanhatcheryltd/features/GC/presentation/screens/farm/farm_info_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

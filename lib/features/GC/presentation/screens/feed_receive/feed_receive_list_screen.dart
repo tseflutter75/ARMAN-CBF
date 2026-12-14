@@ -235,7 +235,7 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: "Search Dealer...",
+                        hintText: "Search Branch...",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -246,7 +246,7 @@ class _FeedReceiveListScreenState extends State<FeedReceiveListScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      hintText: "Search Dealer...",
+                      hintText: "Search Branch...",
                       hintStyle: TextStyle(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,

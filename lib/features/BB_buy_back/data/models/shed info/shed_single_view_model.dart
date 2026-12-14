@@ -56,8 +56,8 @@ class ShedSingleViewModel {
       branchName: branch['branch_name'] ?? "",
       regionName: region['region_name'] ?? "",
       farmerName: farm['farmer_name'] ?? " ",
-      farmlat: double.tryParse(json['farm_longitude'] ?? 0.0),
-      farmlong: double.tryParse(json['farm_latitude'] ?? 0.0),
+      farmlong: double.tryParse(json['farm_longitude'] ?? 0.0),
+      farmlat: double.tryParse(json['farm_latitude'] ?? 0.0),
     );
   }
 }

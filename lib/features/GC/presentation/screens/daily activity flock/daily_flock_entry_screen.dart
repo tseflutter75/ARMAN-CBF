@@ -506,7 +506,7 @@ class _DailyActivityEntryScreenState extends State<DailyActivityEntryScreen> {
                     searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        labelText: "Dealer-Farm-Batch",
+                        labelText: "Farm-House-Batch",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -517,7 +517,7 @@ class _DailyActivityEntryScreenState extends State<DailyActivityEntryScreen> {
                   ),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: InputDecoration(
-                      labelText: "Dealer-Farm-Batch",
+                      labelText: "Farm-House-Batch",
                       filled: true,
                       fillColor: Colors.white,
 

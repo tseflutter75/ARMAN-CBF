@@ -176,7 +176,7 @@ class _ShedSingleViewScreenState extends State<ShedSingleViewScreen> {
   }) async {
     final Uri url = Uri.parse(
       "https://www.google.com/maps/search/?api=1"
-      "&query=$currentLng,$currentLat",
+      "&query=$currentLat,$currentLng",
     );
 
     await launchUrl(url, mode: LaunchMode.externalApplication);
